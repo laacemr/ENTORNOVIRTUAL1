@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medidas de Seguridad</title>
+    <style>
+        :root {
+            --primary: #2b5797;
+            --background: #f4f6f9;
+            --panel: #ffffff;
+            --text: #333333;
+            --border: #bdc3c7;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Ventana Clásica */
+        .window {
+            width: 100%;
+            max-width: 850px;
+            background: var(--panel);
+            border: 3px solid #333;
+            box-shadow: 6px 6px 0px #bbb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .window-bar {
+            background: var(--primary);
+            color: white;
+            padding: 10px 15px;
+            font-weight: bold;
+            font-size: 14px;
+            border-bottom: 3px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .window-controls span {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            margin-left: 5px;
+            border: 2px solid #333;
+        }
+
+        .content {
+            padding: 25px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+            color: #222;
+            font-size: 20px;
+            border-bottom: 2px dotted var(--border);
+            padding-bottom: 8px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            line-height: 1.5;
+            font-size: 15px;
+        }
+
+        .info-box {
+            background: #fff8db;
+            border: 2px dashed #f1c40f;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .form-group {
+            margin: 25px 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #333;
+            font-size: 16px;
+            border-radius: 4px;
+        }
+
+        /* Botones */
+        .btn {
+            background: #e6e6e6;
+            border: 2px solid #333;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 3px 3px 0px #888;
+            transition: all 0.1s ease;
+        }
+
+        .btn:hover { background: #d4d4d4; }
+        .btn:active {
+            box-shadow: 1px 1px 0px #888;
+            transform: translate(2px, 2px);
+        }
+
+        .btn-primary { background: #5cbae6; }
+
+        /* Mesa de Trabajo */
+        .workshop-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .desk {
+            background: #f9f9f9;
+            border: 2px solid #333;
+            padding: 15px;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-row {
+            background: white;
+            border: 2px solid var(--border);
+            padding: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .item-row:hover {
+            border-color: #333;
+            background: #f0f4f8;
+        }
+
+        .item-row.selected {
+            border-color: var(--primary);
+            background: #eef5fc;
+        }
+
+        .item-row.done {
+            border-color: var(--success);
+            background: #ebf9eb;
+            color: #27ae60;
+            cursor: default;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 3px;
+            color: white;
+            background: var(--danger);
+        }
+
+        .item-row.done .badge {
+            background: var(--success);
+        }
+
+        /* Panel de Decisiones */
+        .inspector {
+            border: 2px dashed #333;
+            padding: 20px;
+            background: #fff;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .choice-btn {
+            background: #fff;
+            border: 2px solid #333;
+            padding: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            text-align: left;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .choice-btn:hover {
+            background: #f0f4f8;
+            border-color: var(--primary);
+        }
+
+        /* Progreso */
+        .progress-box {
+            background: #e0e0e0;
+            border: 2px solid #333;
+            height: 24px;
+            position: relative;
+            border-radius: 3px;
+        }
+
+        .progress-bar {
+            background: var(--success);
+            width: 0%;
+            height: 100%;
+            transition: width 0.2s;
+        }
+
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 2px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* Diploma */
+        .diploma {
+            border: 6px double #333;
+            padding: 40px;
+            background: #fff;
+            text-align: center;
+        }
+
+        .dip-title {
+            font-family: 'Georgia', serif;
+            font-size: 24px;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .dip-name {
+            font-family: 'Georgia', serif;
+            font-size: 26px;
+            font-weight: bold;
+            margin: 20px 0;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="window">
+    <div class="window-bar">
+        <span id="window-title">Medidas de seguridad básicas en el mantenimiento de un equipo de cómputo</span>
+        <div class="window-controls"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="content">
+        
+        <!-- PANTALLA 1: INICIO -->
+        <div id="scr-start" class="screen active">
+            <h2>ENTORNO VIRTUAL 1</h2>
+            <p>¡Hola! Antes de abrir y revisar una computadora, tenemos que preparar nuestra mesa de trabajo. En la vida real, muchos accidentes ocurren porque hacemos cosas que "parecen lógicas" pero que en realidad dañan las piezas o nos ponen en peligro.</p>
+            
+            <div class="info-box">
+                <strong>¿Qué harás?</strong> Entrarás al taller y verás 5 situaciones de mantenimiento. Tendrás que elegir la solución correcta. Es importante que analices los casos para complementar tu aprendizaje. 
+            </div>
+
+            <div class="form-group">
+                <label for="student-name">Nombre del alumno:</label>
+                <input type="text" id="student-name" placeholder="Escribe aquí tu nombre" autocomplete="off">
+            </div>
+
+            <button class="btn btn-primary" id="btn-begin" style="width: 100%;">Iniciar</button>
+        </div>
+
+        <!-- PANTALLA 2: SIMULACIÓN -->
+        <div id="scr-taller" class="screen">
+            <h2>Situaciones de mantenimiento</h2>
+            <p>Haz clic en cada situación de la izquierda y elige la acción correcta a la derecha:</p>
+            
+            <div class="workshop-grid">
+                <!-- Lista de cosas -->
+                <div class="desk" id="box-list"></div>
+
+                <!-- Panel de control -->
+                <div class="inspector" id="box-inspector">
+                    <div id="ins-idle" style="text-align: center; color: #7f8c8d; font-style: italic;">
+                        <p>👈 Selecciona una situación de la lista para resolverla.</p>
+                    </div>
+                    <div id="ins-active" style="display: none;">
+                        <h3 id="ins-title" style="font-size: 16px; margin-bottom: 10px;">Título</h3>
+                        <p id="ins-desc" style="font-size: 14px; background: #f8f9fa; padding: 10px; border-left: 3px solid var(--primary);"></p>
+                        <p style="font-weight: bold; font-size: 13px; margin: 10px 0 5px 0;">¿Qué debes hacer?</p>
+                        <div id="ins-choices"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progreso -->
+            <div class="progress-box">
+                <div class="progress-bar" id="bar-fill"></div>
+                <div class="progress-text" id="bar-text">0 de 5 problemas resueltos</div>
+            </div>
+
+            <div style="margin-top: 25px; text-align: right;">
+                <button class="btn" id="btn-go-final" disabled style="background: #ccc; cursor: not-allowed; width: 100%;">Terminar y Ver Reconocimiento</button>
+            </div>
+        </div>
+
+        <!-- PANTALLA 3: DIPLOMA -->
+        <div id="scr-final" class="screen">
+            <div class="diploma">
+                <div class="dip-title">Reconocimiento</div>
+                <p style="font-style: italic;">a:</p>
+                <div class="dip-name" id="lbl-name">--</div>
+                <p style="margin: 20px auto; max-width: 550px; line-height: 1.6;">
+                    Por haber completado satisfactoriamente el simulador virtual en casos de cómo cuidar los componentes de una computadora contra descargas, estática y malas prácticas en el laboratorio.
+                </p>
+                <p style="font-size: 13px; color: #666;"><strong>Resultado:</strong> Aprobado sin errores pendientes</p>
+                <p style="font-size: 13px; color: #666; margin-top: 5px;"><strong>Fecha:</strong> <span id="lbl-date">--/--/----</span></p>
+            </div>
+            <div style="margin-top: 20px; text-align: center;">
+                <button class="btn" onclick="window.print()">Guardar como PDF o Imprimir</button>
+                <button class="btn btn-primary" onclick="location.reload()" style="margin-left: 10px;">Volver a intentar</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // CASOS EXPLICADOS DE FORMA SIMPLE PERO TRICKY
+    const situaciones = [
+        {
+            id: 1,
+            title: "🔌 El cable de corriente",
+            desc: "Ya apagaste la computadora desde el sistema operativo (en Windows) y cambiaste el botón de atrás a 'Apagado'. El cable sigue conectado al enchufe de la pared, pero necesitas cambiar la memoria RAM.",
+            options: [
+                { text: "Dejar el cable conectado. Total, la computadora ya está apagada y el botón de atrás corta la luz.", isCorrect: false },
+                { text: "Desconectar el cable por completo de la pared para asegurarte de que no pase nada de electricidad a la tarjeta.", isCorrect: true }
+            ],
+            errorMsg: "¡Cuidado! Aunque la computadora esté apagada, si el cable sigue conectado a la pared, la fuente de poder le sigue mandando una corriente mínima a la tarjeta madre. Si se te cae un tornillo o pones mal la pieza, podrías causar un corto circuito y quemarla."
+        },
+        {
+            id: 2,
+            title: "🖐️ La pulsera antiestática",
+            desc: "Te pones la pulsera para no quemar las piezas internas con la energía estática de tu cuerpo. Ahora tienes que atorar el clip metálico que viene al final del cable de la pulsera.",
+            options: [
+                { text: "Atorarlo en una parte metálica limpia (sin pintura) del propio cajón/chasis de la computadora.", isCorrect: true },
+                { text: "Atorarlo en las patas de metal de la mesa del laboratorio para que la energía se vaya al suelo.", isCorrect: false }
+            ],
+            errorMsg: "¡Incorrecto! Para que la pulsera te proteja, tu cuerpo y la computadora deben tener el mismo nivel de energía. Si la pegas a la mesa, no sirve de nada. Debes morder el metal del chasis de la computadora."
+        },
+        {
+            id: 3,
+            title: "🧹 Limpieza del polvo interno",
+            desc: "La computadora por dentro está llena de polvo, pelusa y suciedad que tapa los ventiladores.",
+            options: [
+                { text: "Usar una brocha de plástico común que tengas en casa para tallar y quitar el polvo rápido.", isCorrect: false },
+                { text: "Usar aire comprimido a ráfagas cortas, deteniendo el ventilador con el dedo para que no gire solo.", isCorrect: true }
+            ],
+            errorMsg: "¡Peligro! Las brochas de plástico normales generan mucha estática al tallarlas contra los circuitos y pueden quemarlos. Además, si echas aire a los ventiladores y los dejas girar como locos, pueden funcionar como dínamos y regresar corriente a la tarjeta, dañándola."
+        },
+        {
+            id: 4,
+            title: "🛠️ El desarmador para el Disco Duro",
+            desc: "Vas a quitar los tornillos de un disco duro de los antiguos (mecánico). Tienes dos desarmadores iguales en tamaño.",
+            options: [
+                { text: "Usar el desarmador que tiene la punta imantada, porque así no se te caen los tornillos dentro de la caja.", isCorrect: false },
+                { text: "Usar un desarmador normal sin imán, aunque tengas que sostener el tornillo con cuidado con tus dedos.", isCorrect: true }
+            ],
+            errorMsg: "¡No lo hagas! Los discos duros mecánicos guardan la información usando magnetismo por dentro. Si les acercas un imán fuerte (como el de la punta de un desarmador), puedes borrar o dañar los archivos del usuario para siempre."
+        },
+        {
+            id: 5,
+            title: "👕 Ropa y accesorios",
+            desc: "Hace frío en la escuela. Los alumnos traen sudaderas de lana, chamarras afelpadas y algunos usan relojes o anillos de metal.",
+            options: [
+                { text: "Quitarse las chamarras de lana, subirse las mangas y quitarse anillos y relojes antes de tocar las piezas.", isCorrect: true },
+                { text: "Dejarse puesta la sudadera para estar cómodos, pero ponerse guantes de látex de los que usan los médicos.", isCorrect: false }
+            ],
+            errorMsg: "¡Error! Las sudaderas de lana o materiales sintéticos crean muchísima estática con el más mínimo roce de tus brazos. Los guantes de látex comunes no detienen la estática y te quitan agilidad, haciendo que se te puedan caer las piezas."
+        }
+    ];
+
+    let alumno = "";
+    let resueltos = 0;
+    let actualId = null;
+    let estadoCasos = situaciones.map(s => ({ ...s, listo: false }));
+
+    const scrStart = document.getElementById('scr-start');
+    const scrTaller = document.getElementById('scr-taller');
+    const scrFinal = document.getElementById('scr-final');
+    const inputName = document.getElementById('student-name');
+    const btnBegin = document.getElementById('btn-begin');
+    const btnGoFinal = document.getElementById('btn-go-final');
+    const boxList = document.getElementById('box-list');
+    const insIdle = document.getElementById('ins-idle');
+    const insActive = document.getElementById('ins-active');
+    const insTitle = document.getElementById('ins-title');
+    const insDesc = document.getElementById('ins-desc');
+    const insChoices = document.getElementById('ins-choices');
+    const barFill = document.getElementById('bar-fill');
+    const barText = document.getElementById('bar-text');
+
+    btnBegin.addEventListener('click', () => {
+        const txt = inputName.value.trim();
+        if (!txt) {
+            alert("Por favor, escribe tu nombre para poder hacer tu diploma.");
+            return;
+        }
+        alumno = txt;
+        scrStart.classList.remove('active');
+        scrTaller.classList.add('active');
+        document.getElementById('window-title').innerText = `Taller Virtual - Alumno: ${alumno}`;
+        dibujarLista();
+    });
+
+    btnGoFinal.addEventListener('click', () => {
+        if (resueltos < 5) return;
+        scrTaller.classList.remove('active');
+        scrFinal.classList.add('active');
+        document.getElementById('lbl-name').innerText = alumno;
+        
+        const hoy = new Date();
+        document.getElementById('lbl-date').innerText = `${hoy.getDate()}/${hoy.getMonth() + 1}/${hoy.getFullYear()}`;
+    });
+
+    function dibujarLista() {
+        boxList.innerHTML = "";
+        estadoCasos.forEach(caso => {
+            const div = document.createElement('div');
+            div.className = `item-row ${caso.listo ? 'done' : ''} ${caso.id === actualId ? 'selected' : ''}`;
+            div.innerHTML = `
+                <span>${caso.title}</span>
+                <span class="badge">${caso.listo ? 'Seguro ✓' : 'Por revisar'}</span>
+            `;
+            if (!caso.listo) {
+                div.addEventListener('click', () => abrirCaso(caso.id));
+            }
+            boxList.appendChild(div);
+        });
+    }
+
+    function abrirCaso(id) {
+        actualId = id;
+        dibujarLista();
+        const caso = estadoCasos.find(c => c.id === id);
+        
+        insIdle.style.display = 'none';
+        insActive.style.display = 'block';
+        
+        insTitle.innerText = caso.title;
+        insDesc.innerText = caso.desc;
+        insChoices.innerHTML = "";
+
+        // Mezclar opciones para que no sea predecible
+        const opciones = [...caso.options];
+        if (Math.random() > 0.5) opciones.reverse();
+
+        opciones.forEach(opt => {
+            const boton = document.createElement('button');
+            boton.className = "choice-btn";
+            boton.innerText = opt.text;
+            boton.addEventListener('click', () => verificarRespuesta(opt.isCorrect, caso.errorMsg));
+            insChoices.appendChild(boton);
+        });
+    }
+
+    function verificarRespuesta(esCorrecto, mensajeError) {
+        if (esCorrecto) {
+            alert("¡Muy bien! Esa es la forma correcta y segura de trabajar.");
+            const caso = estadoCasos.find(c => c.id === actualId);
+            caso.listo = true;
+            resueltos++;
+            
+            actualId = null;
+            insIdle.style.display = 'block';
+            insActive.style.display = 'none';
+            
+            actualizarProgreso();
+            dibujarLista();
+        } else {
+            alert(mensajeError);
+        }
+    }
+
+    function actualizarProgreso() {
+        const porcentaje = (resueltos / 5) * 100;
+        barFill.style.width = `${porcentaje}%`;
+        barText.innerText = `${resueltos} de 5 problemas resueltos`;
+        
+        if (resueltos === 5) {
+            btnGoFinal.removeAttribute('disabled');
+            btnGoFinal.style.background = "#2ecc71";
+            btnGoFinal.style.color = "white";
+            btnGoFinal.style.cursor = "pointer";
+            btnGoFinal.innerText = "¡Todo Seguro! Generar mi Reconocimiento";
+        }
+    }
+</script>
+</body>
+</html>
